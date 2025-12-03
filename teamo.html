@@ -1,0 +1,1637 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Corazones 3D de Amor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0c0c1e 0%, #1a1a2e 50%, #16213e 100%);
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -2;
+        }
+
+        .particle {
+            position: absolute;
+            background: radial-gradient(circle, #ff3366, transparent);
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0) translateX(0);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 0.3;
+            }
+
+            90% {
+                opacity: 0.3;
+            }
+
+            100% {
+                transform: translateY(-100vh) translateX(100px);
+                opacity: 0;
+            }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            margin-bottom: 40px;
+            padding-top: 40px;
+            position: relative;
+        }
+
+        .title {
+            font-size: 4.5rem;
+            background: linear-gradient(45deg, #ff3366, #ff0066, #ff66a3, #ff0066);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin: 30px 0;
+            position: relative;
+            display: inline-block;
+            text-shadow: 0 0 30px rgba(255, 51, 102, 0.4);
+            animation: titleGlow 3s infinite alternate;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        @keyframes titleGlow {
+            0% {
+                text-shadow: 0 0 20px rgba(255, 51, 102, 0.4), 0 0 40px rgba(255, 51, 102, 0.2);
+            }
+
+            100% {
+                text-shadow: 0 0 30px rgba(255, 51, 102, 0.6), 0 0 60px rgba(255, 51, 102, 0.4), 0 0 80px rgba(255, 51, 102, 0.2);
+            }
+        }
+
+        .subtitle {
+            color: #ffccd5;
+            font-size: 1.2rem;
+            margin-top: 10px;
+            opacity: 0.9;
+        }
+
+        .input-section {
+            margin: 40px 0;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            border: 1px solid rgba(255, 102, 163, 0.2);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .input-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(transparent, #ff3366, transparent 30%);
+            animation: rotate 4s linear infinite;
+            z-index: -1;
+        }
+
+        @keyframes rotate {
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .name-input {
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid rgba(255, 102, 163, 0.5);
+            border-radius: 50px;
+            padding: 20px 40px;
+            font-size: 1.6rem;
+            color: #fff;
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+            transition: all 0.4s ease;
+            font-family: inherit;
+            backdrop-filter: blur(10px);
+            position: relative;
+            z-index: 1;
+        }
+
+        .name-input:focus {
+            outline: none;
+            border-color: #ff66a3;
+            box-shadow: 0 0 40px rgba(255, 102, 163, 0.6), inset 0 0 20px rgba(255, 102, 163, 0.2);
+            background: rgba(0, 0, 0, 0.6);
+            transform: scale(1.02);
+        }
+
+        .name-input::placeholder {
+            color: rgba(255, 204, 213, 0.5);
+        }
+
+        .hearts-3d-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin: 60px 0;
+        }
+
+        .heart-3d-card {
+            perspective: 1000px;
+            cursor: pointer;
+            height: 320px;
+        }
+
+        .heart-3d-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .heart-3d-card:hover .heart-3d-inner {
+            transform: rotateY(180deg);
+        }
+
+        .heart-3d-front,
+        .heart-3d-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 25px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 25px;
+        }
+
+        .heart-3d-front {
+            background: linear-gradient(45deg, rgba(255, 51, 102, 0.1), rgba(255, 102, 163, 0.1));
+            border: 2px solid rgba(255, 102, 163, 0.3);
+            transform: rotateY(0deg);
+        }
+
+        .heart-3d-back {
+            background: linear-gradient(45deg, rgba(255, 51, 102, 0.2), rgba(255, 102, 163, 0.2));
+            border: 2px solid rgba(255, 102, 163, 0.5);
+            transform: rotateY(180deg);
+        }
+
+        .heart-3d-icon {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 0 10px rgba(255, 51, 102, 0.5));
+        }
+
+        .heart-3d-title {
+            font-size: 1.5rem;
+            color: #ffccd5;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .heart-3d-description {
+            color: rgba(255, 204, 213, 0.8);
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .heart-3d-card.selected .heart-3d-front {
+            background: linear-gradient(45deg, rgba(255, 51, 102, 0.3), rgba(255, 102, 163, 0.3));
+            border: 2px solid #ff66a3;
+            box-shadow: 0 0 30px rgba(255, 102, 163, 0.5);
+        }
+
+        /* Corazones mini en tarjeta */
+        .crystal-heart,
+        .liquid-heart,
+        .energy-heart {
+            width: 120px;
+            height: 120px;
+            position: relative;
+        }
+
+        .crystal-heart {
+            transform-style: preserve-3d;
+            animation: crystalFloat 4s ease-in-out infinite;
+        }
+
+        @keyframes crystalFloat {
+
+            0%,
+            100% {
+                transform: translateY(0) rotateX(0deg);
+            }
+
+            50% {
+                transform: translateY(-15px) rotateX(10deg);
+            }
+        }
+
+        .crystal-heart div {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, rgba(255, 51, 102, 0.8), rgba(255, 102, 163, 0.6), rgba(255, 51, 102, 0.4));
+            clip-path: polygon(50% 15%, 100% 35%, 82% 100%, 50% 85%, 18% 100%, 0% 35%);
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 0 30px rgba(255, 51, 102, 0.5), inset 0 0 20px rgba(255, 255, 255, 0.2);
+        }
+
+        .crystal-heart div:nth-child(1) {
+            transform: translateZ(15px);
+        }
+
+        .crystal-heart div:nth-child(2) {
+            transform: translateZ(8px) rotateY(30deg);
+        }
+
+        .crystal-heart div:nth-child(3) {
+            transform: translateZ(0px) rotateY(60deg);
+        }
+
+        .liquid-heart {
+            animation: liquidPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes liquidPulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        .liquid-heart::before,
+        .liquid-heart::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 51, 102, 0.9), rgba(255, 102, 163, 0.6), transparent 70%);
+            clip-path: polygon(50% 15%, 100% 35%, 82% 100%, 50% 85%, 18% 100%, 0% 35%);
+            filter: blur(8px);
+            animation: liquidMove 6s infinite alternate;
+        }
+
+        @keyframes liquidMove {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 0.8;
+            }
+
+            100% {
+                transform: translate(8px, -8px) scale(1.2);
+                opacity: 1;
+            }
+        }
+
+        .energy-heart::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 4px solid transparent;
+            border-radius: 50%;
+            animation: energyRotate 2s linear infinite;
+            box-shadow: 0 0 20px rgba(255, 51, 102, 0.5);
+        }
+
+        @keyframes energyRotate {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .energy-heart::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(255, 51, 102, 0.8), transparent 70%);
+            clip-path: polygon(50% 15%, 100% 35%, 82% 100%, 50% 85%, 18% 100%, 0% 35%);
+            animation: energyGlow 2s infinite alternate;
+        }
+
+        @keyframes energyGlow {
+            0% {
+                filter: brightness(1) drop-shadow(0 0 10px rgba(255, 51, 102, 0.5));
+            }
+
+            100% {
+                filter: brightness(1.5) drop-shadow(0 0 30px rgba(255, 51, 102, 0.8));
+            }
+        }
+
+        .buttons {
+            margin: 40px 0;
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #ff3366, #ff0066);
+            border: none;
+            border-radius: 50px;
+            padding: 20px 50px;
+            font-size: 1.4rem;
+            color: white;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            box-shadow: 0 10px 30px rgba(255, 51, 102, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+            min-width: 250px;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.7s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-8px) scale(1.05);
+            box-shadow: 0 20px 40px rgba(255, 51, 102, 0.4), 0 0 0 3px rgba(255, 102, 163, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(-4px);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(45deg, #6666ff, #3366ff);
+            box-shadow: 0 10px 30px rgba(51, 102, 255, 0.3);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 20px 40px rgba(51, 102, 255, 0.4), 0 0 0 3px rgba(102, 153, 255, 0.3);
+        }
+
+        .heart-display {
+            min-height: 600px;
+            margin: 60px 0;
+            position: relative;
+            perspective: 1500px;
+        }
+
+        .heart-display-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+            margin: 0 auto;
+            max-width: 1200px;
+        }
+
+        /* Estilos para corazones grandes generados */
+        .big-heart-container {
+            width: 100%;
+            max-width: 600px;
+            height: 600px;
+            margin: 0 auto;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .heart-name {
+            font-size: 4rem;
+            font-weight: 900;
+            text-align: center;
+            margin-bottom: 30px;
+            z-index: 10;
+            position: relative;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            -webkit-text-stroke: 2px rgba(0, 0, 0, 0.5);
+            paint-order: stroke fill;
+        }
+
+        /* Crystal Heart Styles */
+        .crystal-big {
+            width: 400px;
+            height: 400px;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: crystalRotate 10s infinite linear;
+        }
+
+        @keyframes crystalRotate {
+            0% {
+                transform: rotateY(0deg) rotateX(-10deg);
+            }
+
+            100% {
+                transform: rotateY(360deg) rotateX(-10deg);
+            }
+        }
+
+        .crystal-layer {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #ff3366, #ff66a3, #ffffff, #ff66a3);
+            clip-path: polygon(50% 10%, 100% 35%, 85% 95%, 50% 80%, 15% 95%, 0% 35%);
+            border: 4px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 0 60px rgba(255, 51, 102, 0.8), inset 0 0 40px rgba(255, 255, 255, 0.4);
+            animation: crystalShine 3s infinite alternate;
+        }
+
+        @keyframes crystalShine {
+            0% {
+                filter: brightness(1);
+            }
+
+            100% {
+                filter: brightness(1.5);
+            }
+        }
+
+        .crystal-layer:nth-child(1) {
+            transform: translateZ(40px);
+        }
+
+        .crystal-layer:nth-child(2) {
+            transform: translateZ(20px) rotateY(30deg);
+            opacity: 0.8;
+        }
+
+        .crystal-layer:nth-child(3) {
+            transform: translateZ(0px) rotateY(60deg);
+            opacity: 0.6;
+        }
+
+        .crystal-name {
+            background: linear-gradient(45deg, #ff3366, #ff66a3, #ffffff, #ff66a3);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            filter: drop-shadow(0 0 20px rgba(255, 51, 102, 1));
+        }
+
+        /* Liquid Heart Styles */
+        .liquid-big {
+            width: 400px;
+            height: 400px;
+            position: relative;
+        }
+
+        .liquid-blob {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 40% 40%, #ff0066, #ff3399, #ff66cc);
+            clip-path: polygon(50% 10%, 100% 35%, 85% 95%, 50% 80%, 15% 95%, 0% 35%);
+            filter: blur(2px);
+            animation: liquidBlob 4s infinite ease-in-out;
+        }
+
+        @keyframes liquidBlob {
+
+            0%,
+            100% {
+                transform: scale(1, 1) translateY(0);
+                border-radius: 50% 50% 40% 60%;
+            }
+
+            25% {
+                transform: scale(1.05, 0.95) translateY(-10px);
+                border-radius: 45% 55% 60% 40%;
+            }
+
+            50% {
+                transform: scale(0.95, 1.05) translateY(10px);
+                border-radius: 55% 45% 40% 60%;
+            }
+
+            75% {
+                transform: scale(1.02, 0.98) translateY(-5px);
+                border-radius: 50% 50% 55% 45%;
+            }
+        }
+
+        .liquid-wave {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, transparent 40%, rgba(255, 102, 204, 0.5) 60%, transparent 80%);
+            clip-path: polygon(50% 10%, 100% 35%, 85% 95%, 50% 80%, 15% 95%, 0% 35%);
+            animation: liquidWave 3s infinite linear;
+        }
+
+        @keyframes liquidWave {
+            0% {
+                transform: translateY(0);
+            }
+
+            100% {
+                transform: translateY(-100%);
+            }
+        }
+
+        .liquid-name {
+            background: linear-gradient(45deg, #ff0066, #ff3399, #ff66cc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            filter: drop-shadow(0 0 20px rgba(255, 0, 102, 1));
+            animation: liquidTextWave 2s infinite ease-in-out;
+        }
+
+        @keyframes liquidTextWave {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        /* Energy Heart Styles */
+        .energy-big {
+            width: 400px;
+            height: 400px;
+            position: relative;
+        }
+
+        .energy-core {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, #ff0066, #ff00ff, transparent 70%);
+            clip-path: polygon(50% 10%, 100% 35%, 85% 95%, 50% 80%, 15% 95%, 0% 35%);
+            animation: energyPulse 1.5s infinite ease-in-out;
+        }
+
+        @keyframes energyPulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+                filter: brightness(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+                filter: brightness(1.5);
+            }
+        }
+
+        .energy-ring {
+            position: absolute;
+            border: 5px solid #ff00ff;
+            border-radius: 50%;
+            box-shadow: 0 0 30px #ff00ff, inset 0 0 30px #ff00ff;
+        }
+
+        .energy-ring:nth-child(2) {
+            width: 100%;
+            height: 100%;
+            animation: energyRing1 3s infinite linear;
+        }
+
+        .energy-ring:nth-child(3) {
+            width: 80%;
+            height: 80%;
+            left: 10%;
+            top: 10%;
+            animation: energyRing2 2s infinite linear reverse;
+        }
+
+        .energy-ring:nth-child(4) {
+            width: 60%;
+            height: 60%;
+            left: 20%;
+            top: 20%;
+            animation: energyRing1 4s infinite linear;
+        }
+
+        @keyframes energyRing1 {
+            0% {
+                transform: rotate(0deg);
+                opacity: 0.8;
+            }
+
+            100% {
+                transform: rotate(360deg);
+                opacity: 1;
+            }
+        }
+
+        @keyframes energyRing2 {
+            0% {
+                transform: rotate(0deg);
+                opacity: 0.6;
+            }
+
+            100% {
+                transform: rotate(-360deg);
+                opacity: 1;
+            }
+        }
+
+        .energy-name {
+            background: linear-gradient(45deg, #ff0066, #ff00ff, #00ffff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            filter: drop-shadow(0 0 25px rgba(255, 0, 255, 1));
+            animation: energyTextGlow 1s infinite alternate;
+        }
+
+        @keyframes energyTextGlow {
+            0% {
+                filter: drop-shadow(0 0 15px rgba(255, 0, 255, 0.8));
+            }
+
+            100% {
+                filter: drop-shadow(0 0 35px rgba(255, 0, 255, 1));
+            }
+        }
+
+        /* Galaxy Heart Styles */
+        .galaxy-big {
+            width: 400px;
+            height: 400px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .galaxy-nebula {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at center, #6b21a8 0%, #ff0066 50%, #ec4899 100%);
+            clip-path: polygon(50% 10%, 100% 35%, 85% 95%, 50% 80%, 15% 95%, 0% 35%);
+            animation: galaxyRotate 20s infinite linear;
+        }
+
+        @keyframes galaxyRotate {
+            0% {
+                transform: rotate(0deg) scale(1);
+            }
+
+            50% {
+                transform: rotate(180deg) scale(1.1);
+            }
+
+            100% {
+                transform: rotate(360deg) scale(1);
+            }
+        }
+
+        .galaxy-star {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 0 10px white;
+            animation: starTwinkle 2s infinite ease-in-out;
+        }
+
+        @keyframes starTwinkle {
+
+            0%,
+            100% {
+                opacity: 0.3;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 1;
+                transform: scale(1.5);
+            }
+        }
+
+        .galaxy-name {
+            background: linear-gradient(45deg, #6b21a8, #ff0066, #ec4899, #ffff00);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            filter: drop-shadow(0 0 20px rgba(255, 0, 102, 1));
+        }
+
+        /* Fire Heart Styles */
+        .fire-big {
+            width: 400px;
+            height: 400px;
+            position: relative;
+        }
+
+        .fire-flame {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to top, #ff0000 0%, #ff6600 40%, #ffaa00 70%, transparent 100%);
+            clip-path: polygon(50% 10%, 100% 35%, 85% 95%, 50% 80%, 15% 95%, 0% 35%);
+            animation: fireFlicker 0.3s infinite alternate;
+        }
+
+        @keyframes fireFlicker {
+            0% {
+                transform: scaleY(1) translateY(0);
+                opacity: 1;
+            }
+
+            100% {
+                transform: scaleY(1.05) translateY(-5px);
+                opacity: 0.9;
+            }
+        }
+
+        .fire-particle {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: radial-gradient(circle, #ffaa00, #ff6600);
+            border-radius: 50%;
+            animation: fireRise 2s infinite ease-out;
+        }
+
+        @keyframes fireRise {
+            0% {
+                bottom: 0;
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            100% {
+                bottom: 100%;
+                opacity: 0;
+                transform: scale(0.3);
+            }
+        }
+
+        .fire-name {
+            background: linear-gradient(to top, #ff0000, #ff6600, #ffaa00);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            filter: drop-shadow(0 0 20px rgba(255, 102, 0, 1));
+            animation: fireTextFlicker 0.2s infinite alternate;
+        }
+
+        @keyframes fireTextFlicker {
+            0% {
+                filter: drop-shadow(0 0 15px rgba(255, 102, 0, 0.8));
+            }
+
+            100% {
+                filter: drop-shadow(0 0 25px rgba(255, 170, 0, 1));
+            }
+        }
+
+        /* Neon Heart Styles */
+        .neon-big {
+            width: 400px;
+            height: 400px;
+            position: relative;
+        }
+
+        .neon-outline {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            clip-path: polygon(50% 10%, 100% 35%, 85% 95%, 50% 80%, 15% 95%, 0% 35%);
+            border: 8px solid;
+            border-image: linear-gradient(45deg, #00ffff, #ff00ff, #ffff00, #00ffff) 1;
+            filter: drop-shadow(0 0 20px #00ffff) drop-shadow(0 0 40px #ff00ff);
+            animation: neonGlow 2s infinite alternate;
+        }
+
+        @keyframes neonGlow {
+            0% {
+                filter: drop-shadow(0 0 10px #00ffff) drop-shadow(0 0 20px #ff00ff);
+            }
+
+            100% {
+                filter: drop-shadow(0 0 30px #00ffff) drop-shadow(0 0 60px #ff00ff);
+            }
+        }
+
+        .neon-fill {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(0, 255, 255, 0.2), rgba(255, 0, 255, 0.2), rgba(255, 255, 0, 0.2));
+            clip-path: polygon(50% 10%, 100% 35%, 85% 95%, 50% 80%, 15% 95%, 0% 35%);
+        }
+
+        .neon-name {
+            background: linear-gradient(45deg, #00ffff, #ff00ff, #ffff00);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            filter: drop-shadow(0 0 10px #00ffff) drop-shadow(0 0 20px #ff00ff) drop-shadow(0 0 30px #ffff00);
+            animation: neonTextFlash 1.5s infinite;
+        }
+
+        @keyframes neonTextFlash {
+
+            0%,
+            19%,
+            21%,
+            23%,
+            25%,
+            54%,
+            56%,
+            100% {
+                filter: drop-shadow(0 0 10px #00ffff) drop-shadow(0 0 20px #ff00ff) drop-shadow(0 0 30px #ffff00);
+            }
+
+            20%,
+            24%,
+            55% {
+                filter: drop-shadow(0 0 5px #00ffff) drop-shadow(0 0 10px #ff00ff);
+            }
+        }
+
+        .message-final {
+            font-size: 3rem;
+            margin: 80px 0;
+            padding: 40px;
+            background: linear-gradient(45deg, rgba(255, 51, 102, 0.15), rgba(255, 102, 163, 0.15));
+            border-radius: 30px;
+            border: 1px solid rgba(255, 102, 163, 0.3);
+            display: none;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .message-final::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent 20%, rgba(255, 51, 102, 0.1) 50%, transparent 80%);
+            animation: messageShine 3s infinite linear;
+        }
+
+        @keyframes messageShine {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .message-text {
+            position: relative;
+            z-index: 1;
+            background: linear-gradient(45deg, #ff3366, #ff66a3, #ff3366);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 5px 15px rgba(255, 51, 102, 0.3);
+        }
+
+        .heart-rain-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .heart-particle {
+            position: absolute;
+            font-size: 24px;
+            opacity: 0;
+            animation: heartFall 8s linear forwards;
+            filter: drop-shadow(0 0 10px currentColor);
+        }
+
+        @keyframes heartFall {
+            0% {
+                opacity: 0;
+                transform: translateY(-100px) rotate(0deg) scale(0);
+            }
+
+            10% {
+                opacity: 1;
+                transform: translateY(0) rotate(0deg) scale(1);
+            }
+
+            90% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateY(100vh) rotate(720deg) scale(0.5);
+            }
+        }
+
+        .loading {
+            display: none;
+            margin: 40px 0;
+        }
+
+        .loading-spinner {
+            width: 80px;
+            height: 80px;
+            border: 8px solid rgba(255, 51, 102, 0.3);
+            border-top: 8px solid #ff3366;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .footer {
+            margin-top: 80px;
+            padding-top: 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 204, 213, 0.7);
+            font-size: 1.1rem;
+            line-height: 1.6;
+            position: relative;
+        }
+
+        .footer::before {
+            content: '❤️';
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2rem;
+            animation: heartBeat 1.5s infinite;
+        }
+
+        @keyframes heartBeat {
+
+            0%,
+            100% {
+                transform: translateX(-50%) scale(1);
+            }
+
+            50% {
+                transform: translateX(-50%) scale(1.2);
+            }
+        }
+
+        @keyframes fadeIn {
+            0% {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 992px) {
+            .hearts-3d-container {
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .title {
+                font-size: 2.8rem;
+            }
+
+            .hearts-3d-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .heart-3d-card {
+                height: 280px;
+            }
+
+            .message-final {
+                font-size: 2rem;
+                padding: 20px;
+            }
+
+            .buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .btn {
+                width: 100%;
+                max-width: 300px;
+            }
+
+            .big-heart-container {
+                max-width: 350px;
+                height: 450px;
+            }
+
+            .crystal-big,
+            .liquid-big,
+            .energy-big,
+            .galaxy-big,
+            .fire-big,
+            .neon-big {
+                width: 300px;
+                height: 300px;
+            }
+
+            .heart-name {
+                font-size: 2.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .title {
+                font-size: 2.2rem;
+            }
+
+            .hearts-3d-container {
+                grid-template-columns: 1fr;
+            }
+
+            .input-section {
+                padding: 20px;
+            }
+
+            .name-input {
+                font-size: 1.3rem;
+                padding: 15px 30px;
+            }
+
+            .big-heart-container {
+                max-width: 280px;
+                height: 380px;
+            }
+
+            .crystal-big,
+            .liquid-big,
+            .energy-big,
+            .galaxy-big,
+            .fire-big,
+            .neon-big {
+                width: 250px;
+                height: 250px;
+            }
+
+            .heart-name {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="particles" id="particles"></div>
+    <div class="heart-rain-container" id="heartRain"></div>
+
+    <div class="container">
+        <header class="header">
+            <h1 class="title">CORAZONES 3D DE AMOR</h1>
+            <p class="subtitle">Crea corazones mágicos con efectos 3D especiales</p>
+        </header>
+
+        <div class="input-section">
+            <input type="text" class="name-input" id="nameInput"
+                placeholder="💖 Escribe el nombre de esa persona especial 💖" maxlength="30">
+        </div>
+
+        <div class="hearts-3d-container">
+            <div class="heart-3d-card selected" data-type="crystal" onclick="selectHeartType('crystal')">
+                <div class="heart-3d-inner">
+                    <div class="heart-3d-front">
+                        <div class="crystal-heart">
+                            <div></div>
+                            <div></div>
+                            <div></div>
+                        </div>
+                        <h3 class="heart-3d-title">Corazón Cristal</h3>
+                        <p class="heart-3d-description">Transparente y brillante</p>
+                    </div>
+                    <div class="heart-3d-back">
+                        <div class="heart-3d-icon">💎</div>
+                        <h3 class="heart-3d-title">Crystal Heart</h3>
+                        <p class="heart-3d-description">Puro como un diamante</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="heart-3d-card" data-type="liquid" onclick="selectHeartType('liquid')">
+                <div class="heart-3d-inner">
+                    <div class="heart-3d-front">
+                        <div class="liquid-heart"></div>
+                        <h3 class="heart-3d-title">Corazón Líquido</h3>
+                        <p class="heart-3d-description">Fluye con amor</p>
+                    </div>
+                    <div class="heart-3d-back">
+                        <div class="heart-3d-icon">💧</div>
+                        <h3 class="heart-3d-title">Liquid Heart</h3>
+                        <p class="heart-3d-description">Suave como el agua</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="heart-3d-card" data-type="energy" onclick="selectHeartType('energy')">
+                <div class="heart-3d-inner">
+                    <div class="heart-3d-front">
+                        <div class="energy-heart"></div>
+                        <h3 class="heart-3d-title">Corazón Energético</h3>
+                        <p class="heart-3d-description">Lleno de poder</p>
+                    </div>
+                    <div class="heart-3d-back">
+                        <div class="heart-3d-icon">⚡</div>
+                        <h3 class="heart-3d-title">Energy Heart</h3>
+                        <p class="heart-3d-description">Pura energía</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="heart-3d-card" data-type="galaxy" onclick="selectHeartType('galaxy')">
+                <div class="heart-3d-inner">
+                    <div class="heart-3d-front">
+                        <div class="heart-3d-icon" style="font-size: 5rem;">🌌</div>
+                        <h3 class="heart-3d-title">Corazón Galaxia</h3>
+                        <p class="heart-3d-description">Universo de amor</p>
+                    </div>
+                    <div class="heart-3d-back">
+                        <div class="heart-3d-icon">⭐</div>
+                        <h3 class="heart-3d-title">Galaxy Heart</h3>
+                        <p class="heart-3d-description">Estrellas y nebulosas</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="heart-3d-card" data-type="fire" onclick="selectHeartType('fire')">
+                <div class="heart-3d-inner">
+                    <div class="heart-3d-front">
+                        <div class="heart-3d-icon" style="font-size: 5rem;">🔥</div>
+                        <h3 class="heart-3d-title">Corazón Fuego</h3>
+                        <p class="heart-3d-description">Pasión ardiente</p>
+                    </div>
+                    <div class="heart-3d-back">
+                        <div class="heart-3d-icon">🔥</div>
+                        <h3 class="heart-3d-title">Fire Heart</h3>
+                        <p class="heart-3d-description">Llama del amor</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="heart-3d-card" data-type="neon" onclick="selectHeartType('neon')">
+                <div class="heart-3d-inner">
+                    <div class="heart-3d-front">
+                        <div class="heart-3d-icon" style="font-size: 5rem;">💡</div>
+                        <h3 class="heart-3d-title">Corazón Neón</h3>
+                        <p class="heart-3d-description">Brillo luminoso</p>
+                    </div>
+                    <div class="heart-3d-back">
+                        <div class="heart-3d-icon">✨</div>
+                        <h3 class="heart-3d-title">Neon Heart</h3>
+                        <p class="heart-3d-description">Luces de amor</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="heart-3d-card" data-type="all" onclick="selectHeartType('all')">
+                <div class="heart-3d-inner">
+                    <div class="heart-3d-front">
+                        <div class="heart-3d-icon" style="font-size: 5rem;">💝</div>
+                        <h3 class="heart-3d-title">¡TODOS!</h3>
+                        <p class="heart-3d-description">Todos los corazones</p>
+                    </div>
+                    <div class="heart-3d-back">
+                        <div class="heart-3d-icon">💯</div>
+                        <h3 class="heart-3d-title">All Hearts</h3>
+                        <p class="heart-3d-description">Amor multiplicado</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="buttons">
+            <button class="btn" onclick="generateHearts()">
+                <span>✨</span> Crear Corazones 3D
+            </button>
+            <button class="btn btn-secondary" onclick="resetAll()">
+                <span>🔄</span> Limpiar Todo
+            </button>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="loading-spinner"></div>
+            <div>Creando corazones mágicos...</div>
+        </div>
+
+        <div class="heart-display" id="heartDisplay"></div>
+
+        <div class="message-final" id="messageFinal">
+            <div class="message-text" id="messageText"></div>
+        </div>
+
+        <div class="footer">
+            <p>💝 Cada corazón late con un mensaje especial de amor 💝</p>
+            <p style="font-size: 0.9rem; margin-top: 10px; color: rgba(255, 204, 213, 0.5);">
+                El amor no se mide en dimensiones, se siente en el corazón
+            </p>
+        </div>
+    </div>
+
+    <script>
+        let selectedHeartType = 'crystal';
+        let heartRainInterval = null;
+
+        function createParticles() {
+            const container = document.getElementById('particles');
+            const particleCount = 50;
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.width = Math.random() * 100 + 50 + 'px';
+                particle.style.height = particle.style.width;
+                particle.style.left = Math.random() * 100 + 'vw';
+                particle.style.top = Math.random() * 100 + 100 + 'vh';
+                particle.style.animationDuration = Math.random() * 10 + 15 + 's';
+                particle.style.animationDelay = Math.random() * 5 + 's';
+                particle.style.opacity = Math.random() * 0.3 + 0.1;
+                container.appendChild(particle);
+            }
+        }
+
+        function createHeartRain(count = 30) {
+            const container = document.getElementById('heartRain');
+            const hearts = ['❤️', '💖', '💘', '💝', '💗', '💓', '💞', '💕'];
+
+            for (let i = 0; i < count; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'heart-particle';
+                heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDuration = Math.random() * 3 + 5 + 's';
+                heart.style.animationDelay = Math.random() * 2 + 's';
+                heart.style.fontSize = (Math.random() * 20 + 20) + 'px';
+                heart.style.color = `hsl(${Math.random() * 30 + 330}, 100%, 65%)`;
+
+                container.appendChild(heart);
+
+                setTimeout(() => {
+                    if (heart.parentNode === container) {
+                        container.removeChild(heart);
+                    }
+                }, 10000);
+            }
+        }
+
+        function selectHeartType(type) {
+            selectedHeartType = type;
+
+            document.querySelectorAll('.heart-3d-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+
+            const selectedCard = document.querySelector(`.heart-3d-card[data-type="${type}"]`);
+            if (selectedCard) {
+                selectedCard.classList.add('selected');
+                selectedCard.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    selectedCard.style.transform = '';
+                }, 200);
+            }
+        }
+
+        function generateCrystalHeart(name) {
+            const html = `
+                <div class="big-heart-container">
+                    <div class="heart-name crystal-name">${name}</div>
+                    <div class="crystal-big">
+                        <div class="crystal-layer"></div>
+                        <div class="crystal-layer"></div>
+                        <div class="crystal-layer"></div>
+                    </div>
+                </div>
+            `;
+            return html;
+        }
+
+        function generateLiquidHeart(name) {
+            const html = `
+                <div class="big-heart-container">
+                    <div class="heart-name liquid-name">${name}</div>
+                    <div class="liquid-big">
+                        <div class="liquid-blob"></div>
+                        <div class="liquid-wave"></div>
+                    </div>
+                </div>
+            `;
+            return html;
+        }
+
+        function generateEnergyHeart(name) {
+            const html = `
+                <div class="big-heart-container">
+                    <div class="heart-name energy-name">${name}</div>
+                    <div class="energy-big">
+                        <div class="energy-core"></div>
+                        <div class="energy-ring"></div>
+                        <div class="energy-ring"></div>
+                        <div class="energy-ring"></div>
+                    </div>
+                </div>
+            `;
+            return html;
+        }
+
+        function generateGalaxyHeart(name) {
+            let starsHTML = '';
+            for (let i = 0; i < 50; i++) {
+                const left = Math.random() * 100;
+                const top = Math.random() * 100;
+                const delay = Math.random() * 2;
+                starsHTML += `<div class="galaxy-star" style="left:${left}%; top:${top}%; animation-delay:${delay}s;"></div>`;
+            }
+
+            const html = `
+                <div class="big-heart-container">
+                    <div class="heart-name galaxy-name">${name}</div>
+                    <div class="galaxy-big">
+                        <div class="galaxy-nebula"></div>
+                        ${starsHTML}
+                    </div>
+                </div>
+            `;
+            return html;
+        }
+
+        function generateFireHeart(name) {
+            let particlesHTML = '';
+            for (let i = 0; i < 20; i++) {
+                const left = 20 + Math.random() * 60;
+                const delay = Math.random() * 2;
+                particlesHTML += `<div class="fire-particle" style="left:${left}%; animation-delay:${delay}s;"></div>`;
+            }
+
+            const html = `
+                <div class="big-heart-container">
+                    <div class="heart-name fire-name">${name}</div>
+                    <div class="fire-big">
+                        <div class="fire-flame"></div>
+                        ${particlesHTML}
+                    </div>
+                </div>
+            `;
+            return html;
+        }
+
+        function generateNeonHeart(name) {
+            const html = `
+                <div class="big-heart-container">
+                    <div class="heart-name neon-name">${name}</div>
+                    <div class="neon-big">
+                        <div class="neon-fill"></div>
+                        <div class="neon-outline"></div>
+                    </div>
+                </div>
+            `;
+            return html;
+        }
+
+        function generateAllHearts(name) {
+            const html = `
+                <div class="heart-display-grid">
+                    ${generateCrystalHeart(name)}
+                    ${generateLiquidHeart(name)}
+                    ${generateEnergyHeart(name)}
+                    ${generateGalaxyHeart(name)}
+                    ${generateFireHeart(name)}
+                    ${generateNeonHeart(name)}
+                </div>
+            `;
+            return html;
+        }
+
+        function generateHearts() {
+            const name = document.getElementById('nameInput').value.trim();
+            const finalName = name || 'TI';
+            const loading = document.getElementById('loading');
+            const messageFinal = document.getElementById('messageFinal');
+            const messageText = document.getElementById('messageText');
+            const heartDisplay = document.getElementById('heartDisplay');
+
+            loading.style.display = 'block';
+            messageFinal.style.display = 'none';
+            heartDisplay.innerHTML = '';
+
+            setTimeout(() => {
+                let heartHTML = '';
+
+                switch (selectedHeartType) {
+                    case 'crystal':
+                        heartHTML = generateCrystalHeart(finalName);
+                        break;
+                    case 'liquid':
+                        heartHTML = generateLiquidHeart(finalName);
+                        break;
+                    case 'energy':
+                        heartHTML = generateEnergyHeart(finalName);
+                        break;
+                    case 'galaxy':
+                        heartHTML = generateGalaxyHeart(finalName);
+                        break;
+                    case 'fire':
+                        heartHTML = generateFireHeart(finalName);
+                        break;
+                    case 'neon':
+                        heartHTML = generateNeonHeart(finalName);
+                        break;
+                    case 'all':
+                        heartHTML = generateAllHearts(finalName);
+                        break;
+                }
+
+                heartDisplay.innerHTML = heartHTML;
+                loading.style.display = 'none';
+
+                const message = `💖 TE AMO, ${finalName.toUpperCase()}! 💖`;
+                messageText.innerHTML = '';
+
+                message.split('').forEach((char, index) => {
+                    const span = document.createElement('span');
+                    span.textContent = char;
+                    span.style.animation = `fadeIn 0.5s ${index * 0.1}s forwards`;
+                    span.style.opacity = '0';
+                    span.style.display = 'inline-block';
+                    messageText.appendChild(span);
+                });
+
+                messageFinal.style.display = 'block';
+
+                createHeartRain();
+                if (heartRainInterval) clearInterval(heartRainInterval);
+                heartRainInterval = setInterval(() => createHeartRain(10), 2000);
+
+                setTimeout(() => {
+                    messageFinal.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 500);
+
+            }, 2000);
+        }
+
+        function resetAll() {
+            selectedHeartType = 'crystal';
+            document.querySelectorAll('.heart-3d-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            const crystalCard = document.querySelector('.heart-3d-card[data-type="crystal"]');
+            if (crystalCard) {
+                crystalCard.classList.add('selected');
+            }
+
+            document.getElementById('nameInput').value = '';
+            document.getElementById('heartDisplay').innerHTML = '';
+            document.getElementById('messageFinal').style.display = 'none';
+            document.getElementById('loading').style.display = 'none';
+
+            if (heartRainInterval) {
+                clearInterval(heartRainInterval);
+                heartRainInterval = null;
+            }
+            document.getElementById('heartRain').innerHTML = '';
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            createParticles();
+
+            document.body.style.opacity = '0';
+            document.body.style.transition = 'opacity 1s';
+
+            setTimeout(() => {
+                document.body.style.opacity = '1';
+
+                const title = document.querySelector('.title');
+                title.style.transform = 'translateY(-20px)';
+                title.style.opacity = '0';
+
+                setTimeout(() => {
+                    title.style.transition = 'all 1s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+                    title.style.transform = 'translateY(0)';
+                    title.style.opacity = '1';
+                }, 500);
+
+                document.querySelectorAll('.heart-3d-card').forEach((card, index) => {
+                    card.style.opacity = '0';
+                    card.style.transform = 'translateY(30px)';
+
+                    setTimeout(() => {
+                        card.style.transition = 'all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+                        card.style.opacity = '1';
+                        card.style.transform = 'translateY(0)';
+                    }, 800 + (index * 100));
+                });
+            }, 100);
+
+            const nameInput = document.getElementById('nameInput');
+            nameInput.addEventListener('focus', function () {
+                this.parentElement.style.transform = 'scale(1.02)';
+                this.parentElement.style.boxShadow = '0 20px 40px rgba(0, 0, 0, 0.4)';
+            });
+
+            nameInput.addEventListener('blur', function () {
+                this.parentElement.style.transform = '';
+                this.parentElement.style.boxShadow = '';
+            });
+
+            nameInput.addEventListener('input', function () {
+                if (this.value.trim()) {
+                    this.style.color = '#ffccd5';
+                    this.style.textShadow = '0 0 10px rgba(255, 51, 102, 0.5)';
+                } else {
+                    this.style.color = '';
+                    this.style.textShadow = '';
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>
